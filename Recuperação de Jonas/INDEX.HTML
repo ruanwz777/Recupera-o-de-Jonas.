@@ -1,0 +1,69 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Busca Personagem Disney</title>
+</head>
+<body>
+    <h1>Buscar Personagem da Disney</h1>
+
+    <!-- Campo para digitar o ID do personagem -->
+    <input type="number" id="idPersonagem" placeholder="Digite o ID do personagem" />
+
+    <!-- Botão para buscar o personagem -->
+    <button id="btnBuscarPersonagem">Buscar Personagem</button>
+
+    <!-- Div para exibir a imagem e o nome do personagem -->
+    <div id="resultado">
+        <!-- Aqui serão exibidos a imagem e o nome do personagem -->
+    </div>
+
+    <div id="mensagemErro" style="color: red; display: none;">
+        Personagem não encontrado.
+    </div>
+
+    <script>
+        // Acessando o botão, o campo de input e a div de resultado
+        const botaoBuscar = document.getElementById("btnBuscarPersonagem");
+        const campoID = document.getElementById("idPersonagem");
+        const divResultado = document.getElementById("resultado");
+        const divMensagemErro = document.getElementById("mensagemErro");
+
+        // Adicionando o evento de clique no botão
+        botaoBuscar.addEventListener("click", function() {
+            const idPersonagem = campoID.value.trim(); // Pegando o valor digitado
+
+            if (idPersonagem === "") {
+                alert("Por favor, insira um ID válido.");
+                return;
+            }
+
+            // Montando a URL para a API com o ID digitado
+            const url = `https://api.disneyapi.dev/character/${idPersonagem}`;
+
+            // Fazendo a requisição usando fetch
+            fetch(url)
+                .then(response => {
+                    if (!response.ok) {
+                        throw new Error("Personagem não encontrado.");
+                    }
+                    return response.json();
+                })
+                .then(data => {
+                    // Se o personagem for encontrado, exibe a imagem e o nome
+                    divMensagemErro.style.display = "none"; // Esconde a mensagem de erro
+                    divResultado.innerHTML = `
+                        <h2>${data.name}</h2>
+                        <img src="${data.imageUrl}" alt="${data.name}" width="200" />
+                    `;
+                })
+                .catch(error => {
+                    // Se houver um erro (ID inválido ou problema na requisição)
+                    divResultado.innerHTML = ""; // Limpa o conteúdo da div
+                    divMensagemErro.style.display = "block"; // Exibe a mensagem de erro
+                });
+        });
+    </script>
+</body>
+</html>
